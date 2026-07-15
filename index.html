@@ -1,0 +1,490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Talk Rehearsal: It Matters Whom You Trust</title>
+  
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  
+  <!-- React & ReactDOM -->
+  <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <style>
+    body {
+      -webkit-tap-highlight-color: transparent;
+      background-color: #0f172a; /* tailwind slate-900 */
+      color: #f8fafc; /* tailwind slate-50 */
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.95); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop-in {
+      animation: popIn 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    /* Smooth scrolling and padding for when jumping to script anchors */
+    html {
+      scroll-behavior: smooth;
+      scroll-padding-top: 120px; 
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+  <div id="root">
+    <!-- Fallback if React fails to load -->
+    <div style="display: flex; justify-content: center; align-items: center; height: 100vh; font-family: sans-serif; color: white;">
+      <h2>Loading Application... (Please ensure you have internet access for the first load)</h2>
+    </div>
+  </div>
+
+  <script type="text/babel">
+    const { useState, useEffect, useRef } = React;
+
+    // --- ICONS ---
+    const Lightbulb = ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.9 1.2 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>;
+    const CheckCircle2 = ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>;
+    const ChevronRight = ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="9 18 15 12 9 6"/></svg>;
+    const BookOpen = ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>;
+    const Play = ({className, fill}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>;
+    const Pause = ({className, fill}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>;
+    const RotateCcw = ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>;
+    const MessageCircle = ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/></svg>;
+    const FileText = ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><line x1="10" y1="9" x2="8" y2="9"/></svg>;
+    const Network = ({className}) => <svg className={className} xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="16" y="16" width="6" height="6" rx="1"/><rect x="2" y="16" width="6" height="6" rx="1"/><rect x="9" y="2" width="6" height="6" rx="1"/><path d="M5 16v-3a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v3"/><path d="M12 12V8"/></svg>;
+
+    // --- DATA & DARK MODE COLORS ---
+    const outlineData = [
+      {
+        id: 'intro',
+        sectionTitle: 'I. INTRODUCTION (1.5 min)',
+        themeColor: 'from-blue-600 to-cyan-600',
+        lightBg: 'bg-slate-800', 
+        textColor: 'text-cyan-400',
+        borderColor: 'border-cyan-700/50',
+        cards: [
+          { id: 'i1', trigger: 'Hook: The Metaphor of Water', details: ['Jehovah’s truths are life-giving, refreshing, and flow constantly.', 'But a river doesn\'t force itself. We choose where to plant our roots.'] },
+          { id: 'i2', trigger: 'Connection: Ancient Israel', details: ['They didn’t wake up one day and abandon Jehovah.', 'It was a slow drift, fueled by a dangerous delusion.'] }
+        ]
+      },
+      {
+        id: 'point1',
+        sectionTitle: 'II. ISRAEL\'S BLINDSPOT (2.5 min)',
+        themeColor: 'from-amber-600 to-orange-600',
+        lightBg: 'bg-slate-800',
+        textColor: 'text-amber-400',
+        borderColor: 'border-amber-700/50',
+        cards: [
+          { id: 'p1-1', trigger: 'Scripture: Jer 16:10, 11', details: ['Jeremiah warned them for years.', 'They asked, *"What sin have we committed?"* They were completely blind.'] },
+          { id: 'p1-2', trigger: 'Reality Check: Jer 17:1 & 4', details: ['Rebellion was *"engraved with a diamond point."*', 'Jehovah says: *"You will forfeit, of your own accord..."*', 'Jehovah didn\'t leave them; they walked away.'] }
+        ]
+      },
+      {
+        id: 'point2',
+        sectionTitle: 'III. A TALE OF TWO TREES (3 min)',
+        themeColor: 'from-emerald-600 to-teal-600',
+        lightBg: 'bg-slate-800',
+        textColor: 'text-emerald-400',
+        borderColor: 'border-emerald-700/50',
+        cards: [
+          { id: 'p2-1', trigger: 'Context: Running to Egypt (Isa 30)', details: ['When threats came, they didn\'t return to the Water.', 'Trusted human politics over Divine power.'] },
+          { id: 'p2-2', trigger: 'The Curse: Jer 17:5', details: ['*"Cursed is the man who puts his trust in mere humans..."*'] },
+          { id: 'p2-3', trigger: 'TREE 1: The Desert Shrub (v. 6)', details: ['*"He will not see when good comes."*', 'Spiritual numbness: Lose eyesight to see Jehovah\'s help.', 'Analogy: Sudden rainstorm on a desert flat won\'t revive a rootless bush.'] },
+          { id: 'p2-4', trigger: 'TREE 2: The Riverside Tree (v. 7-8)', details: ['*"He will not notice when heat comes."*', 'The trial is real, but with deep roots, they have Divine protection.', 'The heat doesn\'t scorch or paralyze them. Leaves stay green.'] }
+        ]
+      },
+      {
+        id: 'point3',
+        sectionTitle: 'IV. WHERE DO WE TURN? (2 min)',
+        themeColor: 'from-violet-600 to-purple-600',
+        lightBg: 'bg-slate-800',
+        textColor: 'text-violet-400',
+        borderColor: 'border-violet-700/50',
+        cards: [
+          { id: 'p3-1', trigger: 'Facing a "Year of Drought" Today', details: ['Acknowledge: Many here face chronic health issues, psychological distress, anxiety.'] },
+          { id: 'p3-2', trigger: 'The Modern Egypt: Self-Reliance', details: ['Human nature craves immediate control. Self-reliance feels "comfortable" in the short term.', 'We turn to secular coping, internet gurus, or isolation.', 'Challenge: Letting go of control and trusting Jehovah feels uncomfortable at first.'] },
+          { id: 'p3-3', trigger: 'Scripture: Jer 17:9, 10', details: ['*"The heart is more treacherous..."*', 'Our heart tricks us into thinking self-reliance is safer.', 'Jehovah searches the heart. He wants us to see that trusting Him outweighs temporary discomfort.'] }
+        ]
+      },
+      {
+        id: 'concl',
+        sectionTitle: 'V. CONCLUSION (1 min)',
+        themeColor: 'from-rose-600 to-pink-600',
+        lightBg: 'bg-slate-800',
+        textColor: 'text-rose-400',
+        borderColor: 'border-rose-700/50',
+        cards: [
+          { id: 'c1', trigger: 'Summary: It Matters Who We Trust', details: ['We cannot drink from stagnant pools of self-reliance and expect green leaves.'] },
+          { id: 'c2', trigger: 'Call to Action: Full Surrender', details: ['Lean into the discomfort of trusting Jehovah.', 'Trust Him with your health, your anxieties, and your families.', 'Keep roots in the waters of truth, and never run dry.'] }
+        ]
+      }
+    ];
+
+    // --- COMPONENTS ---
+    const FlashcardBubble = ({ card, textColor, borderColor, lightBg, onJumpToScript }) => {
+      const [isPopped, setIsPopped] = useState(false);
+      const [isPressing, setIsPressing] = useState(false);
+      const pressTimer = useRef(null);
+      const hasLongPressed = useRef(false);
+
+      const startPress = () => {
+        hasLongPressed.current = false;
+        setIsPressing(true);
+        pressTimer.current = setTimeout(() => {
+          hasLongPressed.current = true;
+          setIsPressing(false);
+          if(navigator.vibrate) navigator.vibrate(50); // Haptic feedback on phone
+          onJumpToScript(card.id);
+        }, 1200); // Slightly faster long-press
+      };
+
+      const cancelPress = () => {
+        setIsPressing(false);
+        clearTimeout(pressTimer.current);
+      };
+
+      const handleClick = () => {
+        if (hasLongPressed.current) return; // Prevent popping if we just jumped to script
+        setIsPopped(!isPopped);
+      };
+
+      const holdStyles = isPressing ? 'scale-95 opacity-80 ring-4 ring-slate-500 transition-all duration-300' : 'transition-all duration-200 hover:-translate-y-1';
+
+      return (
+        <div className="w-full flex justify-center relative my-3 group">
+          {!isPopped ? (
+            <div 
+              onMouseDown={startPress}
+              onMouseUp={cancelPress}
+              onMouseLeave={cancelPress}
+              onTouchStart={startPress}
+              onTouchEnd={cancelPress}
+              onTouchMove={cancelPress}
+              onContextMenu={(e) => e.preventDefault()}
+              onClick={handleClick}
+              className={`
+                cursor-pointer inline-flex items-center space-x-3 px-6 py-4 rounded-full
+                ${lightBg} border-2 ${borderColor} shadow-lg 
+                active:scale-95 select-none
+                ${holdStyles}
+              `}
+            >
+              <div className="p-2 rounded-full bg-slate-900/50">
+                <MessageCircle className={`w-5 h-5 ${textColor}`} />
+              </div>
+              <span className={`font-semibold text-lg ${textColor} max-w-sm truncate sm:max-w-none`}>
+                {card.trigger}
+              </span>
+            </div>
+          ) : (
+            <div 
+              onMouseDown={startPress}
+              onMouseUp={cancelPress}
+              onMouseLeave={cancelPress}
+              onTouchStart={startPress}
+              onTouchEnd={cancelPress}
+              onTouchMove={cancelPress}
+              onContextMenu={(e) => e.preventDefault()}
+              onClick={handleClick}
+              className={`
+              animate-pop-in cursor-pointer
+              w-full max-w-2xl bg-slate-800 rounded-2xl shadow-2xl border-2 ${borderColor} p-6 relative overflow-hidden select-none
+              ${holdStyles}
+            `}>
+              <div className={`absolute top-0 right-0 w-40 h-40 bg-gradient-to-br from-white/10 to-transparent rounded-full blur-3xl -mr-10 -mt-10 opacity-30 pointer-events-none`}></div>
+              
+              <div className="flex justify-between items-start mb-5 relative z-10">
+                <div className="flex items-start space-x-3 pr-8">
+                   <Lightbulb className={`w-6 h-6 mt-1 flex-shrink-0 ${textColor}`} />
+                   <h3 className={`font-bold text-xl leading-tight ${textColor}`}>{card.trigger}</h3>
+                </div>
+              </div>
+              
+              <ul className="space-y-4 relative z-10">
+                {card.details.map((detail, idx) => (
+                  <li key={idx} className="flex items-start text-slate-300 text-lg sm:text-xl font-medium leading-relaxed">
+                    <ChevronRight className={`w-6 h-6 mt-0.5 mr-3 flex-shrink-0 ${textColor} opacity-60`} />
+                    <span>
+                      {detail.split('*').map((chunk, i) => i % 2 !== 0 ? <strong key={i} className="text-white italic">{chunk}</strong> : chunk)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              
+              <div className="mt-8 flex justify-between items-center relative z-10 border-t border-slate-700/50 pt-4">
+                 <div className="text-xs text-slate-500 flex items-center">
+                    <FileText className="w-3 h-3 mr-1"/> Hold for Script
+                 </div>
+                 <div className="flex items-center text-sm font-medium text-slate-400 opacity-80">
+                   <CheckCircle2 className="w-4 h-4 mr-2" />
+                   Tap to close
+                 </div>
+              </div>
+            </div>
+          )}
+        </div>
+      );
+    };
+
+    const PresentationTimer = () => {
+      // SET TO 10 MINUTES
+      const TOTAL_SECONDS = 10 * 60;
+      const [seconds, setSeconds] = useState(TOTAL_SECONDS);
+      const [isRunning, setIsRunning] = useState(false);
+
+      useEffect(() => {
+        let interval;
+        if (isRunning && seconds > 0) {
+          interval = setInterval(() => setSeconds(s => s - 1), 1000);
+        }
+        return () => clearInterval(interval);
+      }, [isRunning, seconds]);
+
+      const formatTime = (totalSeconds) => {
+        const m = Math.floor(totalSeconds / 60);
+        const s = totalSeconds % 60;
+        return `${m}:${s.toString().padStart(2, '0')}`;
+      };
+
+      const toggle = () => setIsRunning(!isRunning);
+      const reset = () => { setIsRunning(false); setSeconds(TOTAL_SECONDS); };
+      const isLowTime = seconds < (2 * 60); // Turns red at 2 minutes remaining
+
+      return (
+        <div className="bg-slate-800 border border-slate-700 text-white rounded-full shadow-lg px-4 py-2 sm:px-6 sm:py-3 flex items-center space-x-4 sm:space-x-6">
+          <div className={`text-xl sm:text-3xl font-black tabular-nums tracking-tight ${isLowTime ? 'text-rose-400' : 'text-slate-100'}`}>
+            {formatTime(seconds)}
+          </div>
+          
+          <div className="flex items-center space-x-1 sm:space-x-2 border-l border-slate-600 pl-4 sm:pl-6">
+            <button onClick={toggle} className="p-2 sm:p-3 bg-slate-700 text-slate-100 rounded-full hover:scale-105 hover:bg-slate-600 transition-all">
+              {isRunning ? <Pause className="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" /> : <Play className="w-4 h-4 sm:w-5 sm:h-5" fill="currentColor" />}
+            </button>
+            <button onClick={reset} className="p-2 sm:p-3 text-slate-400 hover:text-white rounded-full transition-colors">
+              <RotateCcw className="w-4 h-4 sm:w-5 sm:h-5" />
+            </button>
+          </div>
+        </div>
+      );
+    };
+
+    const FullScriptView = () => {
+      return (
+        <div className="max-w-3xl mx-auto px-4 pt-8 pb-32 text-lg sm:text-xl text-slate-300 leading-relaxed space-y-6 font-serif">
+          
+          <div className="text-center mb-12 font-sans border-b border-slate-700 pb-8">
+            <h1 className="text-3xl font-bold text-white mb-2">It Matters Whom You Trust</h1>
+            <h2 className="text-xl text-slate-400">10 Minute Discourse</h2>
+          </div>
+
+          {/* INTRODUCTION */}
+          <div id="i1" className="scroll-mt-32">
+            <h3 className="text-2xl font-bold text-cyan-400 font-sans mt-12 mb-4 tracking-wider">I. INTRODUCTION (1.5 min)</h3>
+            <p>Think about Jehovah’s truths for a moment. They are often compared to water—and for good reason. Water is life-giving, it’s refreshing, and it flows constantly.</p>
+            <p>But water doesn't force itself on anyone. A river just flows. It is up to us to decide where we are going to plant ourselves. We can choose to stay right next to that life-giving stream, or we can slowly, almost imperceptibly, remove ourselves and wander far away into dry land.</p>
+          </div>
+
+          <div id="i2" className="scroll-mt-32 pt-4">
+            <p>To see the real-world danger of moving away from the water, we only have to look back at the ancient nation of Israel. They didn't wake up one day and decide to abandon Jehovah. It was a slow drift, fueled by a dangerous delusion.</p>
+          </div>
+
+          {/* POINT 1 */}
+          <div id="p1-1" className="scroll-mt-32">
+            <h3 className="text-2xl font-bold text-amber-400 font-sans mt-16 mb-4 tracking-wider">II. ISRAEL'S DANGEROUS BLINDSPOT (2.5 min)</h3>
+            <p>In the days of the prophet Jeremiah, the nation was in deep spiritual trouble. Jeremiah spent years giving them direct, loving warnings from Jehovah. He told them they were doing wrong, that they were going to suffer, and that Jehovah’s protection was leaving them.</p>
+            <p>But notice how the people reacted. They were completely blind to their own condition. Look at their shocking question in Jeremiah 16:10:</p>
+            <blockquote className="border-l-4 border-amber-500 pl-4 my-4 bg-slate-800/50 py-3 pr-3 rounded-r-lg text-slate-200">
+              <strong className="block text-amber-400 text-base font-sans mb-1">Jeremiah 16:10, 11</strong>
+              "When you tell this people all these words, they will ask you, ‘Why has Jehovah spoken all this great calamity against us? What error of ours and what sin have we committed against Jehovah our God?’"
+            </blockquote>
+            <p>They genuinely didn't see it! They thought they were fine.</p>
+          </div>
+
+          <div id="p1-2" className="scroll-mt-32 pt-4">
+            <p>But Jehovah saw reality. Their rebellion wasn't a temporary mistake; Jeremiah 17:1 says it was <em>“engraved with a diamond point on the tablet of their heart.”</em> They had deeply internalized a spirit of independence.</p>
+            <p>Notice who was to blame. In Jeremiah 17:4, Jehovah says:</p>
+            <blockquote className="border-l-4 border-amber-500 pl-4 my-4 bg-slate-800/50 py-3 pr-3 rounded-r-lg text-slate-200">
+              <strong className="block text-amber-400 text-base font-sans mb-1">Jeremiah 17:4</strong>
+              "You will forfeit, of your own accord, your inheritance that I gave you."
+            </blockquote>
+            <p>This is a profound point for us to remember. Jehovah didn't pack up and leave them. <strong>They walked away from Him.</strong> They made a conscious choice to stop trusting in Jehovah and start trusting in their own abilities and thoughts.</p>
+          </div>
+
+          {/* POINT 2 */}
+          <div id="p2-1" className="scroll-mt-32">
+            <h3 className="text-2xl font-bold text-emerald-400 font-sans mt-16 mb-4 tracking-wider">III. A TALE OF TWO TREES (3 min)</h3>
+            <p>When the consequences of their actions caught up to them and threats arrived, did they run back to the "Water"? No. They tried to fix their problems using worldly strategy.</p>
+            <p>Instead of repenting, Israel ran to Egypt for a military alliance. In Isaiah 30:1, 2, Jehovah pronounced "woe" on them because they went down to Egypt <em>“without consulting me... to take shelter under Pharaoh’s protection.”</em></p>
+            <p>They trusted human politics over Divine power.</p>
+          </div>
+
+          <div id="p2-2" className="scroll-mt-32 pt-4">
+            <p>It is against this historical backdrop that Jehovah states the timeless principle found in Jeremiah 17:5:</p>
+            <blockquote className="border-l-4 border-emerald-500 pl-4 my-4 bg-slate-800/50 py-3 pr-3 rounded-r-lg text-slate-200">
+              <strong className="block text-emerald-400 text-base font-sans mb-1">Jeremiah 17:5</strong>
+              "Cursed is the man who puts his trust in mere humans, who relies on human power, and whose heart turns away from Jehovah."
+            </blockquote>
+            <p>To drive this home, Jehovah gives us a brilliant visual contrast—and pay close attention to the specific words He uses, because they reveal a profound truth about our spiritual perception.</p>
+          </div>
+
+          <div id="p2-3" className="scroll-mt-32 pt-4">
+            <p><strong>The Desert Shrub</strong></p>
+            <p>In verse 6, Jehovah says the person who relies on human wisdom becomes like a solitary tree in the desert. Notice the phrase: <em>“He will not see when good comes.”</em></p>
+            <p>When a person allows themselves to fall into a dismal spiritual state, they lose their spiritual eyesight. When spiritual refreshment does arrive—like the life-saving messages Jeremiah was preaching—they can’t even grasp it or appreciate it. They are completely numb to it.</p>
+            <p>And think about it: a single, sudden rainstorm over a barren desert flat isn't going to save a dying, rootless bush. It won't suddenly make it produce fruit. If we don't have deep roots, a passing moment of spiritual encouragement won't change our condition.</p>
+          </div>
+
+          <div id="p2-4" className="scroll-mt-32 pt-4">
+            <p><strong>The Riverside Tree</strong></p>
+            <p>In sharp contrast, look at the beautiful promise in verse 8 for the tree planted by the waters: <em>“He will not notice when heat comes.”</em></p>
+            <p>What an incredible thought. It doesn't mean the difficult situation isn't there—the heat of the trial is very real. But because this person is in a good spiritual state, with a vibrant relationship with Jehovah, they have Divine protection. The trial doesn’t scorch them, paralyze them, or dry them up.</p>
+            <p>Spiritually speaking, they don't even "notice" the heat's power to destroy them, because their leaves stay green and they never stop producing fruit.</p>
+          </div>
+
+          {/* POINT 3 */}
+          <div id="p3-1" className="scroll-mt-32">
+            <h3 className="text-2xl font-bold text-violet-400 font-sans mt-16 mb-4 tracking-wider">IV. WHERE DO WE TURN IN A "DROUGHT"? (2 min)</h3>
+            <p>Let’s bring this ancient history directly into our lives today.</p>
+            <p>All of us, at some point, will face a severe "year of drought." For many of our dear brothers and sisters right here in the congregation, that drought is happening right now. It might be a debilitating chronic health issue. It might be severe psychological and emotional distress, anxiety, or depression. We live in an incredibly stressful, fractured world, and those weights can feel crushing.</p>
+          </div>
+
+          <div id="p3-2" className="scroll-mt-32 pt-4">
+            <p>When that kind of intense heat hits, human nature tells us to protect ourselves. And honestly? It often feels much easier and more comfortable to rely on ourselves. Why? Because self-reliance gives us an illusion of control. We want to fix the pain <em>now</em>.</p>
+            <p>So, we might instinctively reach out to the modern-day equivalent of "Egypt." We seek out secular coping mechanisms, isolate ourselves, or consume endless hours of worldly self-help advice and philosophies. We might think, <em>“I just need to take control of my life.”</em></p>
+            <p>But letting go of our own control and truly leaning on Jehovah can feel uncomfortable at first. It requires us to slow down, to pray when we don't have the words, to wait patiently on Him, and to follow His direction even when it doesn't align with human logic.</p>
+          </div>
+
+          <div id="p3-3" className="scroll-mt-32 pt-4">
+            <p>Yes, trusting Jehovah can feel uncomfortable in the moment. But notice what scripture immediately follows the illustration of the trees to remind us why we can't trust our own instincts. Jeremiah 17:9, 10 warns us:</p>
+            <blockquote className="border-l-4 border-violet-500 pl-4 my-4 bg-slate-800/50 py-3 pr-3 rounded-r-lg text-slate-200">
+              <strong className="block text-violet-400 text-base font-sans mb-1">Jeremiah 17:9, 10</strong>
+              "The heart is more treacherous than anything else and is desperate. Who can know it? I, Jehovah, am searching the heart."
+            </blockquote>
+            <p>Our treacherous heart will tell us that self-reliance is safer. But it’s a trap. Self-reliance leaves us like that desert shrub—isolated, parched, and spiritually numb. Jehovah searches our hearts because He wants us to see that the benefits of trusting Him far outweigh the temporary discomfort of yielding control to Him.</p>
+          </div>
+
+          {/* CONCLUSION */}
+          <div id="c1" className="scroll-mt-32">
+            <h3 className="text-2xl font-bold text-rose-400 font-sans mt-16 mb-4 tracking-wider">V. CONCLUSION: GUARD YOUR ROOTS (1 min)</h3>
+            <p>Brothers and sisters, Jehovah does not change. He knows the world is heavy. He knows your health is failing or your mind is tired. But He promises that if you drop your roots down into Him, you don't have to carry that weight alone.</p>
+            <p>We cannot drink from the world's stagnant pools of self-reliance and expect our spiritual leaves to stay green. The temporary comfort of trying to control everything ourselves will eventually leave us dry.</p>
+          </div>
+
+          <div id="c2" className="scroll-mt-32 pt-4">
+            <p>Let us make a determined, daily effort to lean into the discomfort of full surrender to Jehovah. Trust Him with your health, trust Him with your anxieties, and trust Him with your families.</p>
+            <p>Show Him that trust by what you choose to listen to, what you read, and how you pray. Keep your roots planted deep in the waters of truth, and even in the cruelest year of drought, you will never run dry.</p>
+          </div>
+
+        </div>
+      );
+    };
+
+    const App = () => {
+      const [viewMode, setViewMode] = useState('mindmap'); // 'mindmap' | 'script'
+
+      // Smoothly switch to script and scroll to the correct section
+      const handleJumpToScript = (sectionId) => {
+        setViewMode('script');
+        // Wait a tiny bit for the script view to render in the DOM, then scroll
+        setTimeout(() => {
+          const el = document.getElementById(sectionId);
+          if (el) {
+            // Offset for the new sticky top bar
+            const y = el.getBoundingClientRect().top + window.scrollY - 100;
+            window.scrollTo({ top: y, behavior: 'smooth' });
+            
+            // Brief highlight effect to show where they landed
+            el.classList.add('bg-slate-800', 'transition-colors', 'duration-500', 'rounded-xl', 'p-2');
+            setTimeout(() => el.classList.remove('bg-slate-800'), 1500);
+          }
+        }, 100);
+      };
+
+      return (
+        <div className="relative min-h-screen">
+          
+          {/* Top Bar (Unified Timer + View Toggle) */}
+          <div className="fixed top-0 left-0 right-0 z-50 bg-slate-900/95 backdrop-blur-md border-b border-slate-800 px-2 sm:px-6 py-3 flex justify-between items-center shadow-xl">
+            <PresentationTimer />
+
+            {/* View Mode Toggle */}
+            <div className="bg-slate-800 border border-slate-700 p-1 rounded-full flex shadow-inner">
+              <button 
+                onClick={() => { window.scrollTo({top:0}); setViewMode('mindmap'); }} 
+                className={`px-4 sm:px-6 py-2 rounded-full font-bold text-xs sm:text-sm flex items-center transition-colors ${viewMode === 'mindmap' ? 'bg-slate-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
+              >
+                <Network className="w-4 h-4 sm:mr-2" /> <span className="hidden sm:inline">Mind Map</span>
+              </button>
+              <button 
+                onClick={() => { window.scrollTo({top:0}); setViewMode('script'); }} 
+                className={`px-4 sm:px-6 py-2 rounded-full font-bold text-xs sm:text-sm flex items-center transition-colors ${viewMode === 'script' ? 'bg-slate-600 text-white shadow' : 'text-slate-400 hover:text-slate-200'}`}
+              >
+                <FileText className="w-4 h-4 sm:mr-2" /> <span className="hidden sm:inline">Script</span>
+              </button>
+            </div>
+          </div>
+
+          {/* Main Content Area */}
+          <div className="pt-28">
+            {viewMode === 'mindmap' ? (
+              <div className="max-w-4xl mx-auto px-4 pb-40 sm:px-8">
+                
+                {/* Header */}
+                <div className="text-center mb-16 space-y-4">
+                  <h1 className="text-4xl sm:text-5xl font-extrabold text-white tracking-tight">
+                    It Matters Whom You Trust
+                  </h1>
+                  <p className="text-slate-400 text-lg sm:text-xl max-w-2xl mx-auto">
+                    Speak from the heart. Tap a bubble to view details. <br/> <strong className="text-slate-300">Press & Hold to jump to the script.</strong>
+                  </p>
+                </div>
+
+                {/* Talk Sections */}
+                <div className="space-y-16">
+                  {outlineData.map((section) => (
+                    <div key={section.id} className="relative">
+                      
+                      {/* Section Header */}
+                      <div className="flex justify-center mb-8 sticky top-28 z-20">
+                        <div className={`bg-gradient-to-r ${section.themeColor} text-white font-black text-lg sm:text-xl px-6 py-3 rounded-2xl shadow-xl uppercase tracking-wider flex items-center justify-center gap-3 w-full sm:w-auto`}>
+                           <BookOpen className="w-6 h-6 opacity-90 flex-shrink-0" />
+                          <span>{section.sectionTitle}</span>
+                        </div>
+                      </div>
+
+                      {/* Bubbles */}
+                      <div className="flex flex-col items-center space-y-6">
+                        {section.cards.map((card) => (
+                          <FlashcardBubble 
+                            key={card.id}
+                            card={card} 
+                            textColor={section.textColor}
+                            borderColor={section.borderColor}
+                            lightBg={section.lightBg}
+                            onJumpToScript={handleJumpToScript}
+                          />
+                        ))}
+                      </div>
+                      
+                    </div>
+                  ))}
+                </div>
+              </div>
+            ) : (
+              <FullScriptView />
+            )}
+          </div>
+        </div>
+      );
+    };
+
+    const root = ReactDOM.createRoot(document.getElementById('root'));
+    root.render(<App />);
+  </script>
+</body>
+</html>
+
+
